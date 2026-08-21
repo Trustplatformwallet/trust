@@ -139,6 +139,8 @@ async function pull(seedMissing: boolean): Promise<void> {
   } catch {
     return;
   }
+  // A failed/empty server response must never throw in the poll loop.
+  if (!remote || typeof remote !== "object") return;
   const now = Date.now();
   for (const key of CLOUD_KEYS) {
     const data = remote[key];
@@ -169,6 +171,9 @@ async function pull(seedMissing: boolean): Promise<void> {
  * subscriber does not immediately echo it back.
  */
 export function seedFromCloud(state: CloudState): void {
+  // Defensive: a transient server hiccup can make the loader resolve to a
+  // non-object; never let seeding crash the whole app render.
+  if (!state || typeof state !== "object") return;
   for (const key of CLOUD_KEYS) {
     const data = state[key];
     if (!data) continue;

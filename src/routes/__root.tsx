@@ -25,7 +25,8 @@ export const Route = createRootRoute({
   // the admin's content (no flash of default/stale content before sync lands).
   loader: async () => {
     try {
-      return await loadCloudState();
+      const state = await loadCloudState();
+      return state && typeof state === "object" ? state : {};
     } catch {
       return {};
     }
@@ -73,7 +74,7 @@ function RootDocument() {
       void useSite.persist.rehydrate();
       void useLoginWindow.persist.rehydrate();
     }
-    seedFromCloud(cloud);
+    seedFromCloud(cloud ?? {});
     return null;
   });
   return (
