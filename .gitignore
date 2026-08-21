@@ -1,0 +1,10 @@
+node_modules/
+.project_id
+.github_repo
+.env
+.env.*
+.vercel/
+dist-pages/
+*.log
+.DS_Store
+Thumbs.db
