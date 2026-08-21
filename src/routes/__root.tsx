@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { Toaster } from "sonner";
@@ -5,6 +6,11 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { PersistHydrate } from "@/components/persist-hydrate";
 import { CloudSync } from "@/components/cloud-sync";
+import { loadCloudState } from "@/lib/cloud-state";
+import { seedFromCloud } from "@/lib/sync";
+import { useWallet } from "@/lib/store";
+import { useSite } from "@/lib/site-store";
+import { useLoginWindow } from "@/lib/login-window";
 import { PwaRegister } from "@/components/pwa-register";
 import { BrandHead } from "@/components/brand-head";
 import appCss from "../styles.css?url";
@@ -15,6 +21,15 @@ const queryClient = new QueryClient({
 });
 
 export const Route = createRootRoute({
+  // Read the shared state on the server so the very first HTML already carries
+  // the admin's content (no flash of default/stale content before sync lands).
+  loader: async () => {
+    try {
+      return await loadCloudState();
+    } catch {
+      return {};
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -45,6 +60,22 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
+  const cloud = Route.useLoaderData();
+  // Seed synchronously on first render (SSR + hydration) so children paint the
+  // synced content immediately; runs once, before the sync engine takes over.
+  useState(() => {
+    // On the client, restore per-device flags (sign-in, role, hide-balances)
+    // BEFORE seeding shared slices — otherwise the seed's setState makes the
+    // persist middleware write back the default signed-out state and wipe the
+    // saved session. On the server these are no-ops (no localStorage).
+    if (typeof window !== "undefined") {
+      void useWallet.persist.rehydrate();
+      void useSite.persist.rehydrate();
+      void useLoginWindow.persist.rehydrate();
+    }
+    seedFromCloud(cloud);
+    return null;
+  });
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

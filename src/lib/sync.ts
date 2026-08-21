@@ -4,6 +4,7 @@ import {
   saveCloudState,
   type CloudKey,
   type CloudSlice,
+  type CloudState,
 } from "@/lib/cloud-state";
 import { SITE_DEFAULTS, useSite, type SiteContent } from "@/lib/site-store";
 import { useLoginWindow } from "@/lib/login-window";
@@ -157,6 +158,22 @@ async function pull(seedMissing: boolean): Promise<void> {
       lastPushedJson[key] = JSON.stringify(data);
       void saveCloudState({ data: { key, data } }).catch(() => {});
     }
+  }
+}
+
+/**
+ * Seed the stores from a server snapshot BEFORE first paint (used by the SSR
+ * root loader). Because SSR and the first client render both apply this, the
+ * initial HTML already carries the shared content — no flash of stale/default
+ * content before the poll arrives. Marks each seeded slice as known so the push
+ * subscriber does not immediately echo it back.
+ */
+export function seedFromCloud(state: CloudState): void {
+  for (const key of CLOUD_KEYS) {
+    const data = state[key];
+    if (!data) continue;
+    applyRemote(key, data);
+    lastPushedJson[key] = JSON.stringify(payloadFor(key));
   }
 }
 

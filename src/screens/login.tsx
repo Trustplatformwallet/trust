@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  isClientEmail,
   LOGIN_WINDOW_MS,
   SCENARIO_CODES,
   type ScenarioCode,
@@ -18,14 +19,11 @@ import { cn } from "@/lib/utils";
 
 function LoginTimer() {
   const startedAt = useLoginWindow((s) => s.startedAt);
-  const hydrated = useLoginWindow((s) => s.hydrated);
-  const ensureStarted = useLoginWindow((s) => s.ensureStarted);
   const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => {
-    if (hydrated) ensureStarted();
-  }, [hydrated, ensureStarted]);
-
+  // The window is NOT auto-started on page load anymore — it begins only when
+  // the client enters their email (see the email field below), so an admin
+  // sign-in or a bare visit never consumes the client's 3 minutes.
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 200);
     return () => window.clearInterval(id);
@@ -125,7 +123,12 @@ export function LoginScreen() {
               type="email"
               autoComplete="username"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setEmail(value);
+                // Start the 3-minute access window the moment the client engages.
+                if (isClientEmail(value)) useLoginWindow.getState().startForClient();
+              }}
               required
             />
           </div>
