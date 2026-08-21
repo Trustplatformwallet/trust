@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { PersistHydrate } from "@/components/persist-hydrate";
+import { CloudSync } from "@/components/cloud-sync";
 import { PwaRegister } from "@/components/pwa-register";
 import { BrandHead } from "@/components/brand-head";
 import appCss from "../styles.css?url";
@@ -54,6 +55,7 @@ function RootDocument() {
         <AuthProvider>
           <QueryClientProvider client={queryClient}>
             <PersistHydrate />
+            <CloudSync />
             <BrandHead />
             <PwaRegister />
             <Outlet />
