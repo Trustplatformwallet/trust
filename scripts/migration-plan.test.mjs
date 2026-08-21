@@ -57,8 +57,15 @@ test("non-.sql entries are dropped (readdir also yields the auth/ directory)", (
 });
 
 test("the auth schema ships outside the globbed directory", () => {
+  // The app may ship its own root migrations (this workspace adds
+  // 0002_app_state.sql for cross-device sync); the invariant is that the auth
+  // schema is NOT among them — it stays in migrations/auth/ until sign-in is on.
   const migrationsDir = join(projectRoot(), "migrations");
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), []);
+  const rootPending = pendingMigrations(readdirSync(migrationsDir), []);
+  assert.ok(
+    !rootPending.some((m) => m.name === AUTH_MIGRATION),
+    "the Better Auth schema must not be globbed from the root migrations/ directory",
+  );
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });
 

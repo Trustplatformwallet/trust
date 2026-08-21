@@ -206,20 +206,19 @@ export const useSite = create<SiteState>()(
       reset: () => set({ ...SITE_DEFAULTS }),
     }),
     {
-      name: "aurex-site-en",
+      // Site content is shared across devices via the server (src/lib/sync.ts)
+      // and seeded into SSR, so it is NOT cached in localStorage: a stale local
+      // copy is exactly what caused the old content to flash before the synced
+      // content arrived. The store still hydrates (to flip `hydrated`) but keeps
+      // whatever SSR/sync already put in place.
+      name: "aurex-site-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       merge: (persisted, current) => ({
         ...current,
         ...((persisted as object) ?? {}),
       }),
-      partialize: (s) => {
-        const { hydrated, patch, reset, ...rest } = s;
-        void hydrated;
-        void patch;
-        void reset;
-        return rest;
-      },
+      partialize: () => ({}),
       onRehydrateStorage: () => () => {
         const cur = useSite.getState();
         useSite.setState({ ...SITE_DEFAULTS, ...cur, hydrated: true });

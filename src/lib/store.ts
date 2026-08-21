@@ -302,7 +302,12 @@ export const useWallet = create<WalletState>()(
       },
     }),
     {
-      name: "aurex-wallet",
+      // Shared wallet data (balances, profile, activity, scenario, addresses) is
+      // synced through the server (src/lib/sync.ts) and seeded into SSR, so it is
+      // NOT cached in localStorage — that stale cache is what flashed old content
+      // on load. Only per-device concerns persist locally: whether THIS device is
+      // signed in, its role, and the hide-balances toggle.
+      name: "aurex-wallet-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       merge: (persisted, current) => ({
@@ -312,12 +317,7 @@ export const useWallet = create<WalletState>()(
       partialize: (s) => ({
         authenticated: s.authenticated,
         role: s.role,
-        scenario: s.scenario,
         hideBalances: s.hideBalances,
-        addresses: s.addresses,
-        holdings: s.holdings,
-        transactions: s.transactions,
-        profile: s.profile,
       }),
       onRehydrateStorage: () => () => {
         const s = useWallet.getState();

@@ -7,6 +7,7 @@ interface LoginWindowState {
   startedAt: number | null;
   lockedScenario: ScenarioCode | null;
   ensureStarted: () => void;
+  startForClient: () => void;
   reset: () => void;
   lockScenario: (code: ScenarioCode) => void;
   clearLockedScenario: () => void;
@@ -21,19 +22,30 @@ export const useLoginWindow = create<LoginWindowState>()(
       ensureStarted: () => {
         if (!get().startedAt) set({ startedAt: Date.now() });
       },
+      // The 3-minute window belongs to the CLIENT's sign-in, so it only begins
+      // when the client engages (their email is entered) — never on a bare page
+      // visit or an admin sign-in. If the previous window already elapsed, a new
+      // client attempt starts a fresh one instead of being locked out.
+      startForClient: () => {
+        const cur = get().startedAt;
+        if (!cur || Date.now() - cur >= LOGIN_WINDOW_MS) set({ startedAt: Date.now() });
+      },
       reset: () => set({ startedAt: Date.now() }),
       lockScenario: (code) => set({ lockedScenario: code }),
       clearLockedScenario: () => set({ lockedScenario: null }),
     }),
     {
-      name: "aurex-login-window",
+      // The window is shared across devices via the server (see src/lib/sync.ts)
+      // and seeded into SSR, so it is NOT cached in localStorage — a stale local
+      // copy would otherwise flash on load and fight the server value.
+      name: "aurex-login-window-v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       merge: (persisted, current) => ({
         ...current,
         ...((persisted as object) ?? {}),
       }),
-      partialize: (s) => ({ startedAt: s.startedAt, lockedScenario: s.lockedScenario }),
+      partialize: () => ({}),
       onRehydrateStorage: () => () => {
         useLoginWindow.setState({ hydrated: true });
       },
