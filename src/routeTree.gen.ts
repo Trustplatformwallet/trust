@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppIconRouteImport } from './routes/app-icon'
+import { Route as AppManifestRouteImport } from './routes/app-manifest'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketsRouteImport } from './routes/markets'
@@ -30,6 +32,16 @@ import { Route as WalletAssetIdRouteImport } from './routes/wallet/asset.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIconRoute = AppIconRouteImport.update({
+  id: '/app-icon',
+  path: '/app-icon',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppManifestRoute = AppManifestRouteImport.update({
+  id: '/app-manifest',
+  path: '/app-manifest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeaturesRoute = FeaturesRouteImport.update({
@@ -116,6 +128,8 @@ const WalletAssetIdRoute = WalletAssetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/wallet': typeof WalletRouteRouteWithChildren
+  '/app-icon': typeof AppIconRoute
+  '/app-manifest': typeof AppManifestRoute
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
@@ -134,6 +148,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app-icon': typeof AppIconRoute
+  '/app-manifest': typeof AppManifestRoute
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
@@ -154,6 +170,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/wallet': typeof WalletRouteRouteWithChildren
+  '/app-icon': typeof AppIconRoute
+  '/app-manifest': typeof AppManifestRoute
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
@@ -175,6 +193,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/wallet'
+    | '/app-icon'
+    | '/app-manifest'
     | '/features'
     | '/login'
     | '/markets'
@@ -193,6 +213,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app-icon'
+    | '/app-manifest'
     | '/features'
     | '/login'
     | '/markets'
@@ -212,6 +234,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/wallet'
+    | '/app-icon'
+    | '/app-manifest'
     | '/features'
     | '/login'
     | '/markets'
@@ -232,6 +256,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   WalletRouteRoute: typeof WalletRouteRouteWithChildren
+  AppIconRoute: typeof AppIconRoute
+  AppManifestRoute: typeof AppManifestRoute
   FeaturesRoute: typeof FeaturesRoute
   LoginRoute: typeof LoginRoute
   MarketsRoute: typeof MarketsRoute
@@ -246,6 +272,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-icon': {
+      id: '/app-icon'
+      path: '/app-icon'
+      fullPath: '/app-icon'
+      preLoaderRoute: typeof AppIconRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-manifest': {
+      id: '/app-manifest'
+      path: '/app-manifest'
+      fullPath: '/app-manifest'
+      preLoaderRoute: typeof AppManifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/features': {
@@ -396,6 +436,8 @@ const WalletRouteRouteWithChildren = WalletRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   WalletRouteRoute: WalletRouteRouteWithChildren,
+  AppIconRoute: AppIconRoute,
+  AppManifestRoute: AppManifestRoute,
   FeaturesRoute: FeaturesRoute,
   LoginRoute: LoginRoute,
   MarketsRoute: MarketsRoute,
